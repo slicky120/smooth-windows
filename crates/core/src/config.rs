@@ -308,14 +308,14 @@ impl Default for Look {
     fn default() -> Self {
         Self {
             theme: Theme::Auto,
-            glass: Glass::Live,
-            tint: 0.62,
+            glass: Glass::Wallpaper,
+            tint: 0.68,
             accent: String::new(),
             font: String::new(),
-            style: MotionStyle::Springy,
+            style: MotionStyle::Calm,
             speed: MotionSpeed::Normal,
-            marquee: true,
-            album_colour: true,
+            marquee: false,
+            album_colour: false,
         }
     }
 }
@@ -324,16 +324,16 @@ impl Default for Bar {
         use Island::*;
         Self {
             edge: Edge::Bottom,
-            order: vec![Disk, Memory, Cpu, Status, Pill, Apps, Ai],
-            all_screens: true,
+            order: vec![Status, Pill, Apps],
+            all_screens: false,
             apps_on: AppsOn::Everywhere,
             floating_panels: false,
             hide: Hide::Never,
             reserve_space: true,
-            icon_size: 26.0,
-            magnify: true,
+            icon_size: 24.0,
+            magnify: false,
             middle_click_closes: false,
-            labels: true,
+            labels: false,
             disk: DiskShows::Free,
             pins: None,
             hidden_apps: vec![],
@@ -457,6 +457,20 @@ impl Config {
 mod tests {
     use super::*;
     #[test]
+    fn lightweight_windows_profile_is_the_default() {
+        let c = Config::default();
+        assert_eq!(c.look.theme, Theme::Auto);
+        assert_eq!(c.look.glass, Glass::Wallpaper);
+        assert_eq!(c.look.style, MotionStyle::Calm);
+        assert!(!c.look.marquee);
+        assert!(!c.look.album_colour);
+        assert!(!c.bar.all_screens);
+        assert!(!c.bar.magnify);
+        assert!(!c.bar.labels);
+        assert_eq!(c.bar.order, vec![Island::Status, Island::Pill, Island::Apps]);
+    }
+
+    #[test]
     fn middle_click_keeps_the_old_default_and_remembers_the_choice() {
         let mut c = Config::parse("[bar]\nmagnify = false");
         assert!(!c.bar.middle_click_closes);
@@ -497,7 +511,7 @@ mod tests {
     #[test]
     fn one_bad_value_costs_one_value() {
         let c = Config::parse("[look]\ntint = \"lots\"\nglass = \"solid\"\n[general]\nname = \"Ola\"\nsize = \"gigantic\"\n[bar]\norder = [\"cpu\", \"cpu\"]\n");
-        assert_eq!((c.look.glass, c.look.tint, c.general.name.as_str(), c.general.size), (Glass::Solid, 0.62, "Ola", Size::Normal));
+        assert_eq!((c.look.glass, c.look.tint, c.general.name.as_str(), c.general.size), (Glass::Solid, 0.68, "Ola", Size::Normal));
         for must in [Island::Pill, Island::Apps, Island::Status] {
             assert_eq!(c.bar.order.iter().filter(|i| **i == must).count(), 1);
         }
